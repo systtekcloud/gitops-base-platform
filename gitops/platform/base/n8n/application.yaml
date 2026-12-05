@@ -40,7 +40,9 @@ spec:
             N8N_PROTOCOL: "http"
             N8N_PROXY_HOPS: "1"     # confía en X-Forwarded-* de APISIX (1 hop)
         webhook:
-          url: "http://localhost:5678/"
+          # URL pública vía Tailscale Funnel (solo /webhook y /webhook-test), para
+          # triggers externos como Telegram. El editor sigue en localhost.
+          url: "https://wkl01.tail3962d5.ts.net/"
   destination:
     server: https://kubernetes.default.svc
     namespace: n8n
