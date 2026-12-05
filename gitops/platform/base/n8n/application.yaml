@@ -38,6 +38,9 @@ spec:
           extraEnvVars:
             N8N_HOST: "localhost"
             N8N_PROTOCOL: "http"
+            # Necesaria además de webhook.url: el chart solo define WEBHOOK_URL (obsoleta)
+            # y las URLs de test la ignoran, usando editorBaseUrl (localhost).
+            N8N_WEBHOOK_URL: "https://wkl01.tail3962d5.ts.net/"
             N8N_PROXY_HOPS: "1"     # confía en X-Forwarded-* de APISIX (1 hop)
         webhook:
           # URL pública vía Tailscale Funnel (solo /webhook y /webhook-test), para
