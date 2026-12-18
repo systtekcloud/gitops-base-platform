@@ -75,12 +75,16 @@ spec:
           service:
             type: ClusterIP
             port: 4000
+          # 1Gi dio OOMKilled al arrancar (exit 137, ~20s) -- litellm carga en
+          # memoria el cost-map de todos los proveedores + SDKs al iniciar, es
+          # conocido por ser pesado. El chart por defecto pide 4Gi/4Gi para
+          # producción; 2Gi es suficiente en este lab con monolito/1 worker.
           resources:
             requests:
               cpu: 100m
-              memory: 512Mi
-            limits:
               memory: 1Gi
+            limits:
+              memory: 2Gi
           hpa:
             enabled: false
           replicaCount: 1
