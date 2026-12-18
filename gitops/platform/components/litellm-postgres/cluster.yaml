@@ -1,0 +1,24 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: litellm-pg
+  namespace: litellm
+spec:
+  instances: 1
+  imageName: ghcr.io/cloudnative-pg/postgresql:18
+  storage:
+    size: 2Gi
+  bootstrap:
+    initdb:
+      database: litellm
+      owner: litellm
+      # Secret basic-auth (username/password) sincronizado por VSO desde Vault.
+      secret:
+        name: litellm-pg-app
+  # Recursos contenidos para el lab en kind.
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 512Mi

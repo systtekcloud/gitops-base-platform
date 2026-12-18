@@ -1,0 +1,95 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: litellm
+  namespace: argo
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+  annotations:
+    argocd.argoproj.io/sync-wave: "5"
+spec:
+  project: cloudframe-platform
+  source:
+    # Chart OCI oficial, el que documenta LiteLLM para despliegues vía ArgoCD
+    # (distinto de oci://ghcr.io/berriai/litellm-helm, que es un chart más
+    # antiguo/monolítico con Bitnami postgres embebido — NO usar ese).
+    repoURL: ghcr.io/berriai/litellm/chart
+    chart: litellm
+    targetRevision: "1.114.1"
+    helm:
+      values: |
+        nameOverride: "litellm"
+        fullnameOverride: "litellm"
+
+        # Modo monolito: un único Deployment/Service "litellm" sirviendo
+        # gateway + management API + UI. Suficiente para la toma de contacto;
+        # gateway/backend/ui componentizados quedan para cuando haga falta
+        # escalar cada pieza por separado.
+        monolith:
+          enabled: true
+
+        migrationJob:
+          hooks:
+            helm:
+              enabled: false
+            argocd:
+              enabled: true
+
+        masterKey:
+          secretName: litellm-master-key-secret
+          secretKey: master-key
+          generate: false
+
+        database:
+          writer:
+            host: litellm-pg-rw.litellm.svc.cluster.local
+            port: 5432
+            dbname: litellm
+            passwordSecret:
+              name: litellm-pg-app
+              usernameKey: username
+              passwordKey: password
+
+        # En modo monolito, gateway.* configura el pod único (ver chart).
+        gateway:
+          numWorkers: 1
+          envSecrets:
+            - litellm-env
+          config:
+            create: true
+            proxy_config:
+              model_list:
+                - model_name: claude-sonnet-5
+                  litellm_params:
+                    model: anthropic/claude-sonnet-5
+                    api_key: os.environ/ANTHROPIC_API_KEY
+                # Modelo pequeño/económico de la familia GPT-6, para pruebas.
+                - model_name: gpt-6-luna
+                  litellm_params:
+                    model: openai/gpt-6-luna
+                    api_key: os.environ/OPENAI_API_KEY
+          # El chart no reinicia el pod solo al cambiar proxy_config (sin
+          # checksum-annotation propio, ver gateway.deploymentAnnotations en
+          # los values). Tras cambiar model_list:
+          #   kubectl rollout restart deployment/litellm -n litellm
+          service:
+            type: ClusterIP
+            port: 4000
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+            limits:
+              memory: 1Gi
+          hpa:
+            enabled: false
+          replicaCount: 1
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: litellm
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

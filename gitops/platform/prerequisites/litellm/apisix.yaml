@@ -1,0 +1,43 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: litellm-dev-local-lp-cert
+  namespace: litellm
+spec:
+  secretName: litellm-dev-local-lp-tls
+  dnsNames:
+    - litellm-dev.local.lp
+  issuerRef:
+    name: lab-local-ca
+    kind: ClusterIssuer
+---
+apiVersion: apisix.apache.org/v2
+kind: ApisixTls
+metadata:
+  name: litellm-dev-local-lp
+  namespace: litellm
+spec:
+  hosts:
+    - litellm-dev.local.lp
+  ingressClassName: apisix
+  secret:
+    name: litellm-dev-local-lp-tls
+    namespace: litellm
+---
+apiVersion: apisix.apache.org/v2
+kind: ApisixRoute
+metadata:
+  name: litellm-route
+  namespace: litellm
+spec:
+  ingressClassName: apisix
+  http:
+    - name: litellm
+      match:
+        hosts:
+          - litellm-dev.local.lp
+        paths:
+          - /*
+      backends:
+        - serviceName: litellm
+          servicePort: 4000
