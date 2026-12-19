@@ -74,10 +74,11 @@ spec:
                 # OJO: si se activa esto SIN un admin con password ya creado,
                 # te quedas fuera del UI (la doc lo avisa explícitamente).
                 disable_env_credential_login: true
-          # El chart no reinicia el pod solo al cambiar proxy_config (sin
-          # checksum-annotation propio, ver gateway.deploymentAnnotations en
-          # los values). Tras cambiar model_list:
-          #   kubectl rollout restart deployment/litellm -n litellm
+          # CORREGIDO (2026-12-19): el chart SÍ reinicia el pod solo al
+          # cambiar proxy_config -- la plantilla del Deployment lleva una
+          # annotation checksum/config autogenerada (verificado en el recurso
+          # real, no solo en los comentarios del values.yaml). No hace falta
+          # kubectl rollout restart tras cambiar model_list.
           service:
             type: ClusterIP
             port: 4000
