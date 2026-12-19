@@ -68,6 +68,12 @@ spec:
                   litellm_params:
                     model: openai/gpt-6-luna
                     api_key: os.environ/OPENAI_API_KEY
+              general_settings:
+                # Ya existe un usuario admin real (creado en la UI) -> se
+                # rechaza el login con master_key/UI_USERNAME-UI_PASSWORD.
+                # OJO: si se activa esto SIN un admin con password ya creado,
+                # te quedas fuera del UI (la doc lo avisa explícitamente).
+                disable_env_credential_login: true
           # El chart no reinicia el pod solo al cambiar proxy_config (sin
           # checksum-annotation propio, ver gateway.deploymentAnnotations en
           # los values). Tras cambiar model_list:
