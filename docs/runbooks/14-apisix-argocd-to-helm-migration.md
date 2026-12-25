@@ -113,7 +113,7 @@ kubectl get apisixroute,apisixtls -A | head
 ## Paso 3 — Instalar APISIX por Helm externo
 
 ```bash
-cd /home/sergi/DevOpsProjects/projects/kind-clusters/cluster-kind-dev-to-pro
+cd /home/sergi/DevOpsProjects/devops-engineering/projects/kind-clusters/cluster-kind-dev-to-pro
 ./scripts/05-install-apisix.sh dev
 ```
 
@@ -145,7 +145,7 @@ Si algún host da 502/404, dale unos segundos al ingress-controller para republi
 ## Paso 5 — Consolidar en Git y descongelar ArgoCD
 
 ```bash
-cd /home/sergi/DevOpsProjects/aws/aws-cloud-projects/cluster-labs/lab03-gitops-base
+cd /home/sergi/DevOpsProjects/devops-engineering/aws/aws-cloud-projects/cluster-labs/lab03-gitops-base
 git push origin main            # sube d2003ae: origin ya no define base/apisix ni base/etcd
 
 # Descongelar el padre (recupera auto-sync/self-heal del resto de plataforma)
